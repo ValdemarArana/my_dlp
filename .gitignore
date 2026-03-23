@@ -1,0 +1,15 @@
+# Ignore heavy data and models
+*.mat
+*.npz
+*.db
+model/
+pred/
+data/
+
+# Ignore outputs
+logs/
+plots/
+plots_1d/
+plots_ns/
+sweep_results/
+__pycache__/
