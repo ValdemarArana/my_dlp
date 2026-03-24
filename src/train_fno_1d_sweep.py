@@ -21,10 +21,10 @@ np.random.seed(0)
 # ---------------------------------------------------------
 # Add or remove numbers here to test different setups!
 param_grid = {
-    'modes': [8, 16, 24],          # 3 options
-    'width': [32, 64],             # 2 options
-    'learning_rate': [0.001, 0.005], # 2 options
-    'weight_decay': [1e-4]         # 1 option
+    'modes': [8, 16, 24],          
+    'width': [32, 64],
+    'learning_rate': [0.0005, 0.001, 0.0015],
+    'weight_decay': [1e-4]
 }
 
 # Automatically calculate all combinations
@@ -139,7 +139,7 @@ ntrain = 1000
 ntest = 100
 sub = 1 
 batch_size = 20
-epochs = 100
+epochs = 200
 step_size = 100
 gamma = 0.5
 
@@ -181,8 +181,12 @@ print(f"Model parameters: {model.count_params()}")
 ################################################################
 optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
 scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=step_size, gamma=gamma)
-
 myloss = LpLoss(size_average=False)
+
+# NEW: Create lists to store the learning curves
+history_train_error = []
+history_test_error = []
+
 for ep in range(epochs):
     model.train()
     t1 = default_timer()
@@ -214,6 +218,10 @@ for ep in range(epochs):
     train_mse /= len(train_loader)
     train_l2 /= ntrain
     test_l2 /= ntest
+    
+    # NEW: Save the error for this epoch to our lists
+    history_train_error.append(train_l2)
+    history_test_error.append(test_l2)
 
     t2 = default_timer()
     if ep % 10 == 0 or ep == epochs - 1:
@@ -230,7 +238,9 @@ result_data = {
     "parameters": my_params,
     "final_train_error": train_l2,
     "final_test_error": test_l2,
-    "total_model_params": model.count_params()
+    "total_model_params": model.count_params(),
+    "learning_curve_train": history_train_error,  # <--- NEW
+    "learning_curve_test": history_test_error     # <--- NEW
 }
 
 save_path = f"sweep_results/1d_sweep_task_{slurm_id}.json"

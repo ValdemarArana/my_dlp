@@ -165,8 +165,30 @@ grid = torch.tensor(grid, dtype=torch.float)
 x_train = torch.cat([x_train.reshape(ntrain,s,1), grid.repeat(ntrain,1,1)], dim=2)
 x_test = torch.cat([x_test.reshape(ntest,s,1), grid.repeat(ntest,1,1)], dim=2)
 
-train_loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x_train, y_train), batch_size=batch_size, shuffle=True)
-test_loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x_test, y_test), batch_size=batch_size, shuffle=False)
+#train_loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x_train, y_train), batch_size=batch_size, shuffle=True)
+#test_loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x_test, y_test), batch_size=batch_size, shuffle=False)
+
+# 1. Create a fixed, deterministic shuffling array
+fixed_rng = np.random.default_rng(seed=42)
+shuffle_indices = fixed_rng.permutation(ntrain)
+
+# 2. Apply the shuffle to the training tensors directly
+x_train_shuffled = x_train[shuffle_indices]
+y_train_shuffled = y_train[shuffle_indices]
+
+# 3. Load the data, but set shuffle=False for the train_loader
+train_loader = torch.utils.data.DataLoader(
+    torch.utils.data.TensorDataset(x_train_shuffled, y_train_shuffled), 
+    batch_size=batch_size, 
+    shuffle=False # <--- Crucial change!
+)
+
+test_loader = torch.utils.data.DataLoader(
+    torch.utils.data.TensorDataset(x_test, y_test), 
+    batch_size=batch_size, 
+    shuffle=False
+)
+
 print('Finished loading data')
 # model
 model = Net1d(modes, width).cuda()

@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=4            
 #SBATCH --mem=16G
 #SBATCH --array=1-12%2               # 12 combinations total, max 2 running at once
-#SBATCH --output=logs/fno_1d_sweep_%a.out 
+#SBATCH --output=logs/1d_sweep/fno_1d_sweep_%a.out 
 #SBATCH --open-mode=truncate         
 
 # 1. Initialize Conda 
